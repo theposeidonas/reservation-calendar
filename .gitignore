@@ -1,0 +1,16 @@
+# Dependencies
+/node_modules/
+
+# Build output — npm'e gider, git'e gitmez
+/dist/
+
+# IDE / OS
+/.idea/
+.DS_Store
+
+# Logs
+*.log
+npm-debug.log*
+
+# Vite
+*.local

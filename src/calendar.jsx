@@ -1,8 +1,7 @@
-// reservationCalendar — main React prototype
-// Layout: header (title + nav + view switch) → calendar body (month/week/day) → modals
-// All times work off the `currentDate` state; "Today" resets to now.
-
-const { useState, useMemo, useEffect, useRef } = React;
+import React, { useState, useMemo, useEffect, useRef } from 'react';
+import SERVICE_ICONS from './service-icons.jsx';
+import { PACKAGES as DEFAULT_PACKAGES, SERVICES as DEFAULT_SERVICES } from './data.js';
+import './styles.css';
 
 const TR_MONTHS = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 const TR_DOW_LONG = ['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'];
@@ -17,9 +16,9 @@ const sameDay = (a, b) =>
 const startOfDay = (d) => { const x = new Date(d); x.setHours(0,0,0,0); return x; };
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 const addMonths = (d, n) => { const x = new Date(d); x.setDate(1); x.setMonth(x.getMonth() + n); return x; };
-const startOfWeek = (d) => { // Monday-based
+const startOfWeek = (d) => {
   const x = startOfDay(d);
-  const dow = (x.getDay() + 6) % 7; // 0 = Monday
+  const dow = (x.getDay() + 6) % 7;
   x.setDate(x.getDate() - dow);
   return x;
 };
@@ -28,7 +27,6 @@ const startOfMonth = (d) => { const x = startOfDay(d); x.setDate(1); return x; }
 const fmtTime = (d) => `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
 const fmtDate = (d) => `${d.getDate()} ${TR_MONTHS[d.getMonth()]} ${d.getFullYear()}`;
 
-// Build a 6-row × 7-col grid of dates that covers a month
 function getMonthGrid(date) {
   const first = startOfMonth(date);
   const gridStart = startOfWeek(first);
@@ -52,30 +50,27 @@ const I = {
   info: <svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="9" r="7.2"/><path d="M9 8v4M9 5.5v.01"/></svg>,
 };
 
-// ── App ────────────────────────────────────────────────────────
-const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
-  "variant": "stripe",
-  "badge": "letter",
-  "dark": false,
-  "showNotes": true,
-  "maxPerCell": 3
-}/*EDITMODE-END*/;
-
-function App() {
-  const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
-
+// ── Main component ─────────────────────────────────────────────
+export default function ReservationCalendar({
+  reservations = [],
+  packages = DEFAULT_PACKAGES,
+  services = DEFAULT_SERVICES,
+  variant = 'fill',
+  badge = 'letter',
+  maxPerCell = 3,
+  defaultDark = false,
+  dayStart = 9,
+  dayEnd = 21,
+}) {
+  const [dark, setDark] = useState(defaultDark);
   const [currentDate, setCurrentDate] = useState(() => new Date());
-  const [view, setView] = useState('month'); // month | week | day
+  const [view, setView] = useState('month');
   const [openReservation, setOpenReservation] = useState(null);
-  const [expandedDay, setExpandedDay] = useState(null); // Date or null
+  const [expandedDay, setExpandedDay] = useState(null);
 
-  const events = window.SAMPLE_RESERVATIONS;
-  const packages = window.PACKAGES;
-
-  // Sync theme to <html>
   useEffect(() => {
-    document.documentElement.setAttribute('data-rc-theme', t.dark ? 'dark' : 'light');
-  }, [t.dark]);
+    document.documentElement.setAttribute('data-rc-theme', dark ? 'dark' : 'light');
+  }, [dark]);
 
   const title = useMemo(() => {
     if (view === 'month') return `${TR_MONTHS[currentDate.getMonth()]}`;
@@ -102,17 +97,7 @@ function App() {
   const onOpenReservation = (r) => { setOpenReservation(r); setExpandedDay(null); };
 
   return (
-    <div className={`rc-app rc-variant-${t.variant}`}>
-
-      <div className="rc-brand">
-        <span className="rc-brand-name">reservationCalendar</span>
-        <span className="rc-brand-tag">— düğün fotoğrafçıları için rezervasyon takvimi</span>
-      </div>
-
-      {t.showNotes && (
-        <DesignerNotes onDismiss={() => setTweak('showNotes', false)} />
-      )}
-
+    <div className={`rc-app rc-variant-${variant}`}>
       <Toolbar
         title={title}
         year={year}
@@ -121,8 +106,8 @@ function App() {
         onPrev={() => nav(-1)}
         onNext={() => nav(1)}
         onToday={goToday}
-        dark={t.dark}
-        onToggleTheme={() => setTweak('dark', !t.dark)}
+        dark={dark}
+        onToggleTheme={() => setDark((v) => !v)}
       />
 
       <Legend packages={packages} />
@@ -130,10 +115,10 @@ function App() {
       {view === 'month' && (
         <MonthView
           date={currentDate}
-          events={events}
+          events={reservations}
           packages={packages}
-          maxPerCell={t.maxPerCell}
-          badge={t.badge}
+          maxPerCell={maxPerCell}
+          badge={badge}
           onOpenReservation={onOpenReservation}
           onMore={onDayMore}
         />
@@ -141,18 +126,22 @@ function App() {
       {view === 'week' && (
         <WeekView
           date={currentDate}
-          events={events}
+          events={reservations}
           packages={packages}
-          badge={t.badge}
+          badge={badge}
+          dayStart={dayStart}
+          dayEnd={dayEnd}
           onOpenReservation={onOpenReservation}
         />
       )}
       {view === 'day' && (
         <DayView
           date={currentDate}
-          events={events}
+          events={reservations}
           packages={packages}
-          badge={t.badge}
+          badge={badge}
+          dayStart={dayStart}
+          dayEnd={dayEnd}
           onOpenReservation={onOpenReservation}
         />
       )}
@@ -160,9 +149,10 @@ function App() {
       {expandedDay && (
         <DayExpandedModal
           day={expandedDay}
-          events={eventsOnDay(events, expandedDay)}
+          events={eventsOnDay(reservations, expandedDay)}
           packages={packages}
-          badge={t.badge}
+          services={services}
+          badge={badge}
           onClose={() => setExpandedDay(null)}
           onOpenReservation={onOpenReservation}
         />
@@ -171,57 +161,10 @@ function App() {
         <ReservationModal
           reservation={openReservation}
           pkg={packages[openReservation.packageId]}
+          services={services}
           onClose={() => setOpenReservation(null)}
         />
       )}
-
-      <TweaksPanel>
-        <TweakSection label="Görünüm" />
-        <TweakRadio
-          label="Kart stili"
-          value={t.variant}
-          options={['stripe', 'fill']}
-          onChange={(v) => setTweak('variant', v)}
-        />
-        <TweakRadio
-          label="Paket işareti"
-          value={t.badge}
-          options={['letter', 'dot', 'none']}
-          onChange={(v) => setTweak('badge', v)}
-        />
-        <TweakSlider
-          label="Ayda max/gün"
-          value={t.maxPerCell}
-          min={1} max={6} step={1}
-          onChange={(v) => setTweak('maxPerCell', v)}
-        />
-        <TweakSection label="Tema" />
-        <TweakToggle
-          label="Karanlık mod"
-          value={t.dark}
-          onChange={(v) => setTweak('dark', v)}
-        />
-        <TweakToggle
-          label="Tasarımcı notları"
-          value={t.showNotes}
-          onChange={(v) => setTweak('showNotes', v)}
-        />
-      </TweaksPanel>
-    </div>
-  );
-}
-
-// ── Designer notes banner (toggleable) ─────────────────────────
-function DesignerNotes({ onDismiss }) {
-  return (
-    <div className="rc-notes-banner">
-      <b>Tasarımcı notu —</b> Bu interaktif bir prototip. Vanilla JS web-component olarak paketlenmek üzere tasarlandı, böylece Filament+Vite kurulumunda <code>npm i reservation-calendar</code> sonrası <code>&lt;reservation-calendar&gt;</code> elementi olarak doğrudan kullanabilirsin.
-      <br/><br/>
-      <b>Denemek için:</b> aylık görünümde günlere tıkla (3'ten fazla rezervasyon varsa "+N daha" çıkıyor) · herhangi bir rezervasyon kartına tıkla → detay modali · sağ alttaki <i>Tweaks</i> panelinden kart stilini (şerit/dolgu) ve paket işaretini değiştir · ay/hafta/gün geçişlerini dene.
-      <div className="rc-notes-actions">
-        <a className="rc-link" href="docs.html">API dokümantasyonu →</a>
-        <button className="rc-link" onClick={onDismiss}>Notu gizle</button>
-      </div>
     </div>
   );
 }
@@ -297,7 +240,6 @@ function MonthView({ date, events, packages, maxPerCell, badge, onOpenReservatio
                 isWeekend && 'is-weekend',
               ].filter(Boolean).join(' ')}
               onClick={(e) => {
-                // Click on empty area of cell opens day expansion if any
                 if (e.target.closest('.rc-chip, .rc-more')) return;
                 if (dayEvents.length > 0) onMore(day);
               }}
@@ -325,7 +267,7 @@ function MonthView({ date, events, packages, maxPerCell, badge, onOpenReservatio
   );
 }
 
-// ── Chip (month cell + day-expanded list item) ─────────────────
+// ── Chip ───────────────────────────────────────────────────────
 function Chip({ event, pkg, badge, onClick, withVenue }) {
   return (
     <button
@@ -343,24 +285,17 @@ function Chip({ event, pkg, badge, onClick, withVenue }) {
 }
 
 // ── Week / Day shared: TimeGrid ────────────────────────────────
-// Day window — outside this range the grid is hidden.
-// In production the host passes these (e.g. <reservation-calendar day-start="9" day-end="21">).
-const DAY_START = 9;
-const DAY_END = 21;
-const HOURS = Array.from({ length: DAY_END - DAY_START + 1 }, (_, i) => DAY_START + i);
 const PX_PER_HOUR = 56;
 
-function positionStyle(event, day) {
+function positionStyle(event, day, dayStart, dayEnd) {
   const start = new Date(Math.max(event.start.getTime(), startOfDay(day).getTime()));
   const end   = new Date(Math.min(event.end.getTime(),   addDays(startOfDay(day), 1).getTime()));
-  // Clamp to the visible day window
   const startMinAbs = start.getHours() * 60 + start.getMinutes();
   const endMinAbs   = end.getHours() * 60 + end.getMinutes() + (end.getHours() === 0 && end.getMinutes() === 0 ? 24 * 60 : 0);
-  const windowStartMin = DAY_START * 60;
-  const windowEndMin   = DAY_END * 60;
+  const windowStartMin = dayStart * 60;
+  const windowEndMin   = dayEnd * 60;
   const clampedStart = Math.max(startMinAbs, windowStartMin);
   const clampedEnd   = Math.min(endMinAbs, windowEndMin);
-  // If the event is entirely outside the window, hide it
   if (clampedEnd <= clampedStart) return { display: 'none' };
   const top = ((clampedStart - windowStartMin) / 60) * PX_PER_HOUR;
   const lenMin = Math.max(30, clampedEnd - clampedStart);
@@ -368,10 +303,9 @@ function positionStyle(event, day) {
   return { top: `${top}px`, height: `${height}px` };
 }
 
-// Pack overlapping events into columns
 function layoutDay(events) {
   const sorted = [...events].sort((a, b) => a.start - b.start || b.end - a.end);
-  const columns = []; // each column = array of events
+  const columns = [];
   const placed = new Map();
 
   for (const e of sorted) {
@@ -383,7 +317,6 @@ function layoutDay(events) {
     if (placedIn < 0) { columns.push([e]); placedIn = columns.length - 1; }
     placed.set(e.id, placedIn);
   }
-  // count overlapping columns for each event by scanning timeline
   return sorted.map((e) => {
     const overlapping = sorted.filter((x) => !(x.end <= e.start || x.start >= e.end));
     const maxCol = Math.max(...overlapping.map((x) => placed.get(x.id))) + 1;
@@ -391,27 +324,26 @@ function layoutDay(events) {
   });
 }
 
-function TimeGrid({ days, events, packages, badge, onOpenReservation }) {
+function TimeGrid({ days, events, packages, badge, dayStart, dayEnd, onOpenReservation }) {
+  const hours = Array.from({ length: dayEnd - dayStart + 1 }, (_, i) => dayStart + i);
   const isWeek = days.length === 7;
   const today = startOfDay(new Date());
   const bodyRef = useRef(null);
   const [nowY, setNowY] = useState(null);
   const [nowCol, setNowCol] = useState(-1);
 
-  // Scroll to top by default — the visible window already starts at DAY_START
   useEffect(() => {
     if (bodyRef.current) bodyRef.current.scrollTop = 0;
   }, [days[0]?.toDateString()]);
 
-  // now indicator
   useEffect(() => {
     const tick = () => {
       const now = new Date();
       const col = days.findIndex((d) => sameDay(d, now));
       setNowCol(col);
       const nowMin = now.getHours() * 60 + now.getMinutes();
-      const windowStartMin = DAY_START * 60;
-      const windowEndMin = DAY_END * 60;
+      const windowStartMin = dayStart * 60;
+      const windowEndMin = dayEnd * 60;
       if (col >= 0 && nowMin >= windowStartMin && nowMin <= windowEndMin) {
         setNowY(((nowMin - windowStartMin) / 60) * PX_PER_HOUR);
       } else {
@@ -441,7 +373,7 @@ function TimeGrid({ days, events, packages, badge, onOpenReservation }) {
       </div>
       <div className={`rc-timegrid-body ${isWeek ? 'rc-week' : 'rc-day'}`} ref={bodyRef}>
         <div className="rc-hours">
-          {HOURS.map((h) => (
+          {hours.map((h) => (
             <div key={h} className="rc-hour-label">{String(h).padStart(2, '0')}:00</div>
           ))}
         </div>
@@ -450,13 +382,13 @@ function TimeGrid({ days, events, packages, badge, onOpenReservation }) {
           const laid = layoutDay(dayEvents);
           return (
             <div key={day.toISOString()} className="rc-daycol">
-              {HOURS.map((h) => <div key={h} className="rc-hour-cell" />)}
+              {hours.map((h) => <div key={h} className="rc-hour-cell" />)}
               {nowCol === di && nowY != null && (
                 <div className="rc-now" style={{ top: `${nowY}px` }} />
               )}
               {laid.map(({ event, col, cols }) => {
                 const pkg = packages[event.packageId];
-                const pos = positionStyle(event, day);
+                const pos = positionStyle(event, day, dayStart, dayEnd);
                 const widthPct = 100 / cols;
                 const leftPct = widthPct * col;
                 return (
@@ -486,13 +418,13 @@ function TimeGrid({ days, events, packages, badge, onOpenReservation }) {
   );
 }
 
-function WeekView({ date, events, packages, badge, onOpenReservation }) {
+function WeekView({ date, events, packages, badge, dayStart, dayEnd, onOpenReservation }) {
   const start = startOfWeek(date);
   const days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
-  return <TimeGrid days={days} events={events} packages={packages} badge={badge} onOpenReservation={onOpenReservation} />;
+  return <TimeGrid days={days} events={events} packages={packages} badge={badge} dayStart={dayStart} dayEnd={dayEnd} onOpenReservation={onOpenReservation} />;
 }
-function DayView({ date, events, packages, badge, onOpenReservation }) {
-  return <TimeGrid days={[startOfDay(date)]} events={events} packages={packages} badge={badge} onOpenReservation={onOpenReservation} />;
+function DayView({ date, events, packages, badge, dayStart, dayEnd, onOpenReservation }) {
+  return <TimeGrid days={[startOfDay(date)]} events={events} packages={packages} badge={badge} dayStart={dayStart} dayEnd={dayEnd} onOpenReservation={onOpenReservation} />;
 }
 
 // ── Modals ─────────────────────────────────────────────────────
@@ -511,9 +443,7 @@ function ModalShell({ children, onClose, large }) {
   );
 }
 
-function ReservationModal({ reservation: r, pkg, onClose }) {
-  const services = window.SERVICES;
-  const icons = window.SERVICE_ICONS;
+function ReservationModal({ reservation: r, pkg, services, onClose }) {
   const fmtTL = (n) => n.toLocaleString('tr-TR') + ' ₺';
   const remaining = Math.max(0, (r.totalPrice || 0) - (r.paidAmount || 0));
   const paidPct = r.totalPrice > 0 ? Math.round((r.paidAmount / r.totalPrice) * 100) : 0;
@@ -563,7 +493,7 @@ function ReservationModal({ reservation: r, pkg, onClose }) {
               const on = !!r.services[idx];
               return (
                 <div key={svc.id} className={`rc-svc ${on ? 'is-on' : ''}`} role="listitem" aria-label={svc.label}>
-                  {icons[idx]}
+                  {SERVICE_ICONS[idx]}
                   <span className="rc-svc-tip">{svc.label}</span>
                 </div>
               );
@@ -622,9 +552,7 @@ function ReservationModal({ reservation: r, pkg, onClose }) {
   );
 }
 
-function DayExpandedModal({ day, events, packages, badge, onClose, onOpenReservation }) {
-  const services = window.SERVICES;
-  const icons = window.SERVICE_ICONS;
+function DayExpandedModal({ day, events, packages, services, badge, onClose, onOpenReservation }) {
   return (
     <ModalShell onClose={onClose} large>
       <div className="rc-modal-head">
@@ -659,7 +587,7 @@ function DayExpandedModal({ day, events, packages, badge, onClose, onOpenReserva
                       className={`rc-mini-svc ${e.services && e.services[idx] ? 'is-on' : ''}`}
                       title={svc.label}
                     >
-                      {icons[idx]}
+                      {SERVICE_ICONS[idx]}
                     </span>
                   ))}
                 </span>
@@ -671,7 +599,3 @@ function DayExpandedModal({ day, events, packages, badge, onClose, onOpenReserva
     </ModalShell>
   );
 }
-
-// ── Mount ──────────────────────────────────────────────────────
-const root = ReactDOM.createRoot(document.getElementById('root'));
-root.render(<App />);

@@ -2,7 +2,7 @@
 
 A framework-agnostic reservation calendar built for wedding photographers. Month / week / day views, package color indicators, a fixed service grid, and payment tracking.
 
-[![npm version](https://img.shields.io/npm/v/reservation-calendar.svg)](https://npmjs.com/package/reservation-calendar)
+[![npm version](https://img.shields.io/npm/v/@theposeidonas%2freservation-calendar.svg)](https://npmjs.com/package/@theposeidonas/reservation-calendar)
 [![license](https://img.shields.io/npm/l/reservation-calendar.svg)](https://github.com/your-username/reservation-calendar/blob/main/LICENSE)
 
 > Designed as a Web Component so it drops cleanly into any stack — Vite, Filament + Livewire, Laravel Blade, plain HTML, React, Vue, Svelte.
@@ -26,15 +26,15 @@ A framework-agnostic reservation calendar built for wedding photographers. Month
 ## Installation
 
 ```bash
-npm install reservation-calendar
+npm install @theposeidonas/reservation-calendar
 ```
 
 ```bash
-yarn add reservation-calendar
+yarn add @theposeidonas/reservation-calendar
 ```
 
 ```bash
-pnpm add reservation-calendar
+pnpm add @theposeidonas/reservation-calendar
 ```
 
 ---
@@ -42,8 +42,8 @@ pnpm add reservation-calendar
 ## Quick start
 
 ```js
-import 'reservation-calendar';
-import 'reservation-calendar/style.css';
+import '@theposeidonas/reservation-calendar';
+import '@theposeidonas/reservation-calendar/style.css';
 ```
 
 ```html

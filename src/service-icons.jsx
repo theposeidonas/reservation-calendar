@@ -1,3 +1,5 @@
+import React from 'react';
+
 // Service icons — 12 placeholder icons in FIXED order matching SERVICES array.
 //
 // These are Heroicons (outline variant) — the same icon set Filament uses by default.
@@ -71,4 +73,4 @@ const SERVICE_ICONS = [
   HI("M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75Z"),
 ];
 
-window.SERVICE_ICONS = SERVICE_ICONS;
+export default SERVICE_ICONS;

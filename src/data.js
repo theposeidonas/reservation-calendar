@@ -176,6 +176,4 @@ const SERVICES = [
   delete window.deposit;
 })();
 
-window.SAMPLE_RESERVATIONS = SAMPLE_RESERVATIONS;
-window.PACKAGES = PACKAGES;
-window.SERVICES = SERVICES;
+export { PACKAGES, SERVICES, SAMPLE_RESERVATIONS };
