@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en" data-rc-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>reservationCalendar — API Documentation</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="docs.css" />
+</head>
+<body>
+  <div class="d-shell">
+    <header class="d-topbar">
+      <a href="docs.html" class="d-brand">reservationCalendar</a>
+      <span class="d-version">v0.1.0 · draft</span>
+      <span class="d-spacer"></span>
+      <a href="index.html">Demo</a>
+      <button id="theme-toggle" class="d-iconbtn" aria-label="Theme">
+        <svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 10.5A6.5 6.5 0 0 1 7.5 3a6.5 6.5 0 1 0 7.5 7.5Z"/></svg>
+      </button>
+    </header>
+
+    <div class="d-layout">
+      <aside class="d-sidebar">
+        <h4>Getting started</h4>
+        <a href="#overview">Overview</a>
+        <a href="#install">Installation</a>
+        <a href="#quickstart">Quick start</a>
+
+        <h4>Data</h4>
+        <a href="#data-reservation">Reservation</a>
+        <a href="#data-package">Package</a>
+        <a href="#data-service">Service</a>
+
+        <h4>API</h4>
+        <a href="#api-attributes">Attributes (HTML)</a>
+        <a href="#api-properties">Properties (JS)</a>
+        <a href="#api-methods">Methods</a>
+        <a href="#api-events">Events</a>
+
+        <h4>Integration</h4>
+        <a href="#filament">Filament + Livewire</a>
+        <a href="#vite">Vite setup</a>
+
+        <h4>Visual</h4>
+        <a href="#theming">Theming (CSS vars)</a>
+        <a href="#icons">Service icons</a>
+      </aside>
+
+      <main class="d-main">
+        <!-- ─────────── Hero ─────────── -->
+        <section id="overview" class="d-hero">
+          <h1>reservationCalendar</h1>
+          <p class="d-lead">A framework-agnostic reservation calendar built for wedding photographers. Month / week / day views, package color + icon indicators, a fixed service grid, and payment tracking.</p>
+          <div class="d-hero-pills">
+            <span class="d-hero-pill">~12 KB gzip</span>
+            <span class="d-hero-pill">no deps</span>
+            <span class="d-hero-pill">web component</span>
+            <span class="d-hero-pill">tree-shakeable</span>
+            <span class="d-hero-pill">light + dark</span>
+          </div>
+        </section>
+
+        <!-- ─────────── Install ─────────── -->
+        <section id="install">
+          <h2>Installation</h2>
+          <pre data-lang="bash"><code><span class="tok-com"># npm</span>
+npm install reservation-calendar
+
+<span class="tok-com"># yarn</span>
+yarn add reservation-calendar
+
+<span class="tok-com"># pnpm</span>
+pnpm add reservation-calendar</code></pre>
+        </section>
+
+        <!-- ─────────── Quickstart ─────────── -->
+        <section id="quickstart">
+          <h2>Quick start</h2>
+          <p class="d-lead">Import the component, drop it into your HTML, pass the data. That's it.</p>
+
+          <h3>1. Register the component</h3>
+          <pre data-lang="js"><code><span class="tok-key">import</span> <span class="tok-str">'reservation-calendar'</span>;
+<span class="tok-com">// Registers itself as a custom element:</span>
+<span class="tok-com">// &lt;reservation-calendar&gt; is now available globally</span></code></pre>
+
+          <h3>2. Place it in your markup</h3>
+          <pre data-lang="html"><code><span class="tok-tag">&lt;reservation-calendar</span>
+  <span class="tok-att">id</span>=<span class="tok-str">"my-calendar"</span>
+  <span class="tok-att">day-start</span>=<span class="tok-str">"9"</span>
+  <span class="tok-att">day-end</span>=<span class="tok-str">"21"</span>
+  <span class="tok-att">view</span>=<span class="tok-str">"month"</span>
+  <span class="tok-att">theme</span>=<span class="tok-str">"auto"</span><span class="tok-tag">&gt;&lt;/reservation-calendar&gt;</span></code></pre>
+
+          <h3>3. Pass your data</h3>
+          <pre data-lang="js"><code><span class="tok-key">const</span> cal = document.<span class="tok-fn">getElementById</span>(<span class="tok-str">'my-calendar'</span>);
+
+cal.packages = {
+  gold:       { label: <span class="tok-str">'Gold'</span>,       color: <span class="tok-str">'#d4a557'</span>, short: <span class="tok-str">'G'</span> },
+  platinum:   { label: <span class="tok-str">'Platinum'</span>,   color: <span class="tok-str">'#3a3a44'</span>, short: <span class="tok-str">'P'</span> },
+  engagement: { label: <span class="tok-str">'Engagement'</span>, color: <span class="tok-str">'#c97296'</span>, short: <span class="tok-str">'E'</span> },
+};
+
+cal.services = [
+  { id: <span class="tok-str">'wedding'</span>,  label: <span class="tok-str">'Wedding'</span> },
+  { id: <span class="tok-str">'engage'</span>,   label: <span class="tok-str">'Engagement'</span> },
+  <span class="tok-com">// ... 12 services total, in a fixed order</span>
+];
+
+cal.reservations = [
+  {
+    id: <span class="tok-str">'r1'</span>,
+    title: <span class="tok-str">'Burcu &amp; Baran'</span>,
+    start: <span class="tok-key">new</span> <span class="tok-fn">Date</span>(<span class="tok-str">'2026-05-15T14:00'</span>),
+    end:   <span class="tok-key">new</span> <span class="tok-fn">Date</span>(<span class="tok-str">'2026-05-15T18:00'</span>),
+    packageId: <span class="tok-str">'gold'</span>,
+    hairdresserAt: <span class="tok-key">new</span> <span class="tok-fn">Date</span>(<span class="tok-str">'2026-05-15T10:00'</span>),
+    venue: <span class="tok-str">'Conrad Bosphorus'</span>,
+    phone: <span class="tok-str">'+90 555 555 55 55'</span>,
+    services: [<span class="tok-key">true</span>, <span class="tok-key">false</span>, <span class="tok-key">true</span>, <span class="tok-key">false</span>, <span class="tok-key">true</span>, <span class="tok-key">true</span>, <span class="tok-key">false</span>, <span class="tok-key">false</span>, <span class="tok-key">true</span>, <span class="tok-key">true</span>, <span class="tok-key">false</span>, <span class="tok-key">false</span>],
+    totalPrice: <span class="tok-num">20000</span>,
+    paidAmount: <span class="tok-num">8000</span>,
+    notes: <span class="tok-str">'Preparation starts 2 hours before the ceremony.'</span>,
+  },
+];
+
+cal.<span class="tok-fn">addEventListener</span>(<span class="tok-str">'reservation-click'</span>, (e) =&gt; {
+  console.<span class="tok-fn">log</span>(<span class="tok-str">'Clicked:'</span>, e.detail.reservation);
+});</code></pre>
+        </section>
+
+        <!-- ─────────── Data: Reservation ─────────── -->
+        <section id="data-reservation">
+          <h2>Reservation</h2>
+          <p class="d-lead">Shape of a single reservation.</p>
+          <table class="d-table">
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td class="name"><code>id</code><span class="req">req</span></td><td class="type">string</td><td class="desc">Unique identifier.</td></tr>
+              <tr><td class="name"><code>title</code><span class="req">req</span></td><td class="type">string</td><td class="desc">Short label rendered on cards (e.g. <code>"Burcu &amp; Baran"</code>).</td></tr>
+              <tr><td class="name"><code>start</code><span class="req">req</span></td><td class="type">Date</td><td class="desc">Start date and time.</td></tr>
+              <tr><td class="name"><code>end</code><span class="req">req</span></td><td class="type">Date</td><td class="desc">End date and time. May spill into the next day.</td></tr>
+              <tr><td class="name"><code>packageId</code><span class="req">req</span></td><td class="type">string</td><td class="desc">Key into the <code>packages</code> map.</td></tr>
+              <tr><td class="name"><code>services</code><span class="opt">opt</span></td><td class="type">boolean[12]</td><td class="desc">12-element array matching the <code>services</code> array order. <code>true</code> = included, <code>false</code> = not included.</td></tr>
+              <tr><td class="name"><code>hairdresserAt</code><span class="opt">opt</span></td><td class="type">Date</td><td class="desc">Hairdresser appointment time. Shown only in the reservation detail modal.</td></tr>
+              <tr><td class="name"><code>venue</code><span class="opt">opt</span></td><td class="type">string</td><td class="desc">Venue name. Hidden when missing or <code>null</code>.</td></tr>
+              <tr><td class="name"><code>phone</code><span class="opt">opt</span></td><td class="type">string</td><td class="desc">Primary phone number.</td></tr>
+              <tr><td class="name"><code>phone2</code><span class="opt">opt</span></td><td class="type">string</td><td class="desc">Secondary phone (e.g. bride / groom split).</td></tr>
+              <tr><td class="name"><code>guests</code><span class="opt">opt</span></td><td class="type">number</td><td class="desc">Expected guest count.</td></tr>
+              <tr><td class="name"><code>totalPrice</code><span class="opt">opt</span></td><td class="type">number</td><td class="desc">Total fee. Combined with <code>paidAmount</code> produces the payment row.</td></tr>
+              <tr><td class="name"><code>paidAmount</code><span class="opt">opt</span></td><td class="type">number</td><td class="desc">Amount collected so far. Defaults to 0.</td></tr>
+              <tr><td class="name"><code>notes</code><span class="opt">opt</span></td><td class="type">string</td><td class="desc">Free-form text. Long notes wrap automatically.</td></tr>
+              <tr><td class="name"><code>meta</code><span class="opt">opt</span></td><td class="type">object</td><td class="desc">Opaque payload, returned in event details. The component does not read it.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ─────────── Data: Package ─────────── -->
+        <section id="data-package">
+          <h2>Package</h2>
+          <p class="d-lead">Describes a reservation package (a fee tier / service bundle).</p>
+
+          <pre data-lang="js"><code>cal.packages = {
+  gold:     { label: <span class="tok-str">'Gold'</span>,     color: <span class="tok-str">'#d4a557'</span>, short: <span class="tok-str">'G'</span> },
+  platinum: { label: <span class="tok-str">'Platinum'</span>, color: <span class="tok-str">'#3a3a44'</span>, short: <span class="tok-str">'P'</span> },
+};</code></pre>
+
+          <table class="d-table">
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td class="name"><code>label</code><span class="req">req</span></td><td class="type">string</td><td class="desc">Full name shown in modal headers and the legend.</td></tr>
+              <tr><td class="name"><code>color</code><span class="req">req</span></td><td class="type">CSS color</td><td class="desc">Used for the chip stripe / fill / badge. Hex, rgb, oklch — any valid CSS color.</td></tr>
+              <tr><td class="name"><code>short</code><span class="opt">opt</span></td><td class="type">string</td><td class="desc">1–2 character badge label. Defaults to the first letter of <code>label</code>.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ─────────── Data: Service ─────────── -->
+        <section id="data-service">
+          <h2>Service</h2>
+          <p class="d-lead">Twelve services in a fixed, stable order. Position matters — users learn over time that "icon #5 is Drone".</p>
+
+          <div class="d-callout">
+            <b>Important:</b> The array must always have 12 entries. If you have fewer real services, keep empty placeholder slots — otherwise the <code>services[]</code> boolean array on each reservation maps to the wrong index.
+          </div>
+
+          <pre data-lang="js"><code>cal.services = [
+  { id: <span class="tok-str">'wedding'</span>,  label: <span class="tok-str">'Wedding'</span> },
+  { id: <span class="tok-str">'engage'</span>,   label: <span class="tok-str">'Engagement'</span> },
+  { id: <span class="tok-str">'savedate'</span>, label: <span class="tok-str">'Save the Date'</span> },
+  { id: <span class="tok-str">'after'</span>,    label: <span class="tok-str">'After Wedding'</span> },
+  { id: <span class="tok-str">'outdoor'</span>,  label: <span class="tok-str">'Outdoor Shoot'</span> },
+  { id: <span class="tok-str">'video'</span>,    label: <span class="tok-str">'Video'</span> },
+  { id: <span class="tok-str">'drone'</span>,    label: <span class="tok-str">'Drone'</span> },
+  { id: <span class="tok-str">'clip'</span>,     label: <span class="tok-str">'Clip'</span> },
+  { id: <span class="tok-str">'album'</span>,    label: <span class="tok-str">'Album'</span> },
+  { id: <span class="tok-str">'studio'</span>,   label: <span class="tok-str">'Studio'</span> },
+  { id: <span class="tok-str">'booth'</span>,    label: <span class="tok-str">'Photo Booth'</span> },
+  { id: <span class="tok-str">'express'</span>,  label: <span class="tok-str">'Express Delivery'</span>, icon: <span class="tok-str">'&lt;svg&gt;...&lt;/svg&gt;'</span> },
+];</code></pre>
+
+          <table class="d-table">
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td class="name"><code>id</code><span class="req">req</span></td><td class="type">string</td><td class="desc">Stable identifier (for analytics / mapping).</td></tr>
+              <tr><td class="name"><code>label</code><span class="req">req</span></td><td class="type">string</td><td class="desc">Shown in tooltips and exposed to screen readers.</td></tr>
+              <tr><td class="name"><code>icon</code><span class="opt">opt</span></td><td class="type">string (SVG)</td><td class="desc">Custom SVG markup. Falls back to the matching Heroicon when missing (see <a class="d-link" href="#icons">Service icons</a>).</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ─────────── API: Attributes ─────────── -->
+        <section id="api-attributes">
+          <h2>Attributes (HTML)</h2>
+          <p class="d-lead">Set directly in markup; most attributes are reactive — change them at runtime and the component updates.</p>
+          <table class="d-table">
+            <thead><tr><th>Attribute</th><th>Values</th><th>Default</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td class="name"><code>view</code></td><td class="type"><code>month</code> · <code>week</code> · <code>day</code></td><td class="type"><code>month</code></td><td class="desc">Initial view.</td></tr>
+              <tr><td class="name"><code>theme</code></td><td class="type"><code>light</code> · <code>dark</code> · <code>auto</code></td><td class="type"><code>auto</code></td><td class="desc"><code>auto</code> follows the OS preference.</td></tr>
+              <tr><td class="name"><code>variant</code></td><td class="type"><code>stripe</code> · <code>fill</code></td><td class="type"><code>stripe</code></td><td class="desc">Reservation chip visual style.</td></tr>
+              <tr><td class="name"><code>badge</code></td><td class="type"><code>letter</code> · <code>dot</code> · <code>none</code></td><td class="type"><code>letter</code></td><td class="desc">Secondary package indicator (in addition to color).</td></tr>
+              <tr><td class="name"><code>day-start</code></td><td class="type">0–23</td><td class="type"><code>9</code></td><td class="desc">First visible hour in week / day views.</td></tr>
+              <tr><td class="name"><code>day-end</code></td><td class="type">1–24</td><td class="type"><code>21</code></td><td class="desc">Last visible hour in week / day views.</td></tr>
+              <tr><td class="name"><code>max-per-cell</code></td><td class="type">1–6</td><td class="type"><code>3</code></td><td class="desc">Max reservations shown per month cell. Overflow collapses into "+N more".</td></tr>
+              <tr><td class="name"><code>locale</code></td><td class="type">BCP-47 string</td><td class="type"><code>en-US</code></td><td class="desc">Day / month names and currency formatting.</td></tr>
+              <tr><td class="name"><code>currency</code></td><td class="type">ISO 4217</td><td class="type"><code>USD</code></td><td class="desc">Currency code used in the payment row.</td></tr>
+              <tr><td class="name"><code>first-day</code></td><td class="type">0–6</td><td class="type"><code>1</code></td><td class="desc">First day of the week (0 = Sunday, 1 = Monday).</td></tr>
+              <tr><td class="name"><code>initial-date</code></td><td class="type">ISO date</td><td class="type">today</td><td class="desc">Date the calendar opens on.</td></tr>
+            </tbody>
+          </table>
+
+          <h3>Example</h3>
+          <pre data-lang="html"><code><span class="tok-tag">&lt;reservation-calendar</span>
+  <span class="tok-att">view</span>=<span class="tok-str">"week"</span>
+  <span class="tok-att">theme</span>=<span class="tok-str">"dark"</span>
+  <span class="tok-att">variant</span>=<span class="tok-str">"fill"</span>
+  <span class="tok-att">day-start</span>=<span class="tok-str">"8"</span>
+  <span class="tok-att">day-end</span>=<span class="tok-str">"23"</span>
+  <span class="tok-att">max-per-cell</span>=<span class="tok-str">"4"</span>
+  <span class="tok-att">locale</span>=<span class="tok-str">"tr-TR"</span><span class="tok-tag">&gt;&lt;/reservation-calendar&gt;</span></code></pre>
+        </section>
+
+        <!-- ─────────── API: Properties ─────────── -->
+        <section id="api-properties">
+          <h2>Properties (JS)</h2>
+          <p class="d-lead">Array / object data can't go through HTML attributes — set it via JS properties.</p>
+          <table class="d-table">
+            <thead><tr><th>Property</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td class="name"><code>reservations</code></td><td class="type">Reservation[]</td><td class="desc">The full reservation list. Reassign to update the UI.</td></tr>
+              <tr><td class="name"><code>packages</code></td><td class="type">{ [id]: Package }</td><td class="desc">Package dictionary.</td></tr>
+              <tr><td class="name"><code>services</code></td><td class="type">Service[12]</td><td class="desc">Fixed-order list of 12 services.</td></tr>
+              <tr><td class="name"><code>currentDate</code></td><td class="type">Date</td><td class="desc">Active date. Setting it scrolls / navigates the calendar there.</td></tr>
+              <tr><td class="name"><code>view</code></td><td class="type">'month' | 'week' | 'day'</td><td class="desc">Active view.</td></tr>
+              <tr><td class="name"><code>theme</code></td><td class="type">'light' | 'dark' | 'auto'</td><td class="desc">Active theme.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ─────────── API: Methods ─────────── -->
+        <section id="api-methods">
+          <h2>Methods</h2>
+          <table class="d-table">
+            <thead><tr><th>Method</th><th>Signature</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td class="name"><code>goToday()</code></td><td class="type">() =&gt; void</td><td class="desc">Jump to today.</td></tr>
+              <tr><td class="name"><code>goNext()</code></td><td class="type">() =&gt; void</td><td class="desc">Advance one period in the current view.</td></tr>
+              <tr><td class="name"><code>goPrev()</code></td><td class="type">() =&gt; void</td><td class="desc">Step back one period.</td></tr>
+              <tr><td class="name"><code>goToDate(date)</code></td><td class="type">(date: Date) =&gt; void</td><td class="desc">Jump to a specific date.</td></tr>
+              <tr><td class="name"><code>openReservation(id)</code></td><td class="type">(id: string) =&gt; void</td><td class="desc">Open the detail modal for a reservation.</td></tr>
+              <tr><td class="name"><code>closeModal()</code></td><td class="type">() =&gt; void</td><td class="desc">Close any open modal.</td></tr>
+              <tr><td class="name"><code>refresh()</code></td><td class="type">() =&gt; void</td><td class="desc">Force a re-render (rarely needed).</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ─────────── API: Events ─────────── -->
+        <section id="api-events">
+          <h2>Events</h2>
+          <p class="d-lead">All events are <code>CustomEvent</code>; payload sits on <code>e.detail</code>.</p>
+          <table class="d-table">
+            <thead><tr><th>Event</th><th>detail</th><th>Fires when</th></tr></thead>
+            <tbody>
+              <tr><td class="name"><code>reservation-click</code></td><td class="type">{ reservation }</td><td class="desc">A reservation chip is clicked.</td></tr>
+              <tr><td class="name"><code>day-click</code></td><td class="type">{ date, reservations }</td><td class="desc">"+N more" or an empty day cell in month view is clicked.</td></tr>
+              <tr><td class="name"><code>view-change</code></td><td class="type">{ view, previousView }</td><td class="desc">The active view changes (month / week / day).</td></tr>
+              <tr><td class="name"><code>date-change</code></td><td class="type">{ date, view }</td><td class="desc">User navigates back/forward or <code>goToDate</code> is called.</td></tr>
+              <tr><td class="name"><code>theme-change</code></td><td class="type">{ theme }</td><td class="desc">Theme is toggled.</td></tr>
+            </tbody>
+          </table>
+
+          <h3>Example</h3>
+          <pre data-lang="js"><code>cal.<span class="tok-fn">addEventListener</span>(<span class="tok-str">'reservation-click'</span>, (e) =&gt; {
+  <span class="tok-key">const</span> r = e.detail.reservation;
+  <span class="tok-com">// forward to Livewire</span>
+  Livewire.<span class="tok-fn">dispatch</span>(<span class="tok-str">'reservation:opened'</span>, { id: r.id });
+});
+
+cal.<span class="tok-fn">addEventListener</span>(<span class="tok-str">'date-change'</span>, (e) =&gt; {
+  <span class="tok-com">// keep the URL in sync</span>
+  <span class="tok-key">const</span> iso = e.detail.date.<span class="tok-fn">toISOString</span>().<span class="tok-fn">slice</span>(<span class="tok-num">0</span>, <span class="tok-num">10</span>);
+  history.<span class="tok-fn">replaceState</span>(<span class="tok-key">null</span>, <span class="tok-str">''</span>, <span class="tok-str">`?date=</span>${iso}<span class="tok-str">`</span>);
+});</code></pre>
+        </section>
+
+        <!-- ─────────── Filament ─────────── -->
+        <section id="filament">
+          <h2>Filament + Livewire integration</h2>
+          <p class="d-lead">In Filament 3+ a single <code>&lt;reservation-calendar&gt;</code> element inside a widget is all you need. Feed it data through Livewire, listen for events, and forward them back as Livewire dispatches.</p>
+
+          <h3>1. Create the widget</h3>
+          <pre data-lang="php"><code><span class="tok-com">// app/Filament/Widgets/ReservationCalendarWidget.php</span>
+<span class="tok-key">namespace</span> App\Filament\Widgets;
+
+<span class="tok-key">use</span> App\Models\Reservation;
+<span class="tok-key">use</span> Filament\Widgets\Widget;
+<span class="tok-key">use</span> Filament\Facades\Filament;
+
+<span class="tok-key">class</span> <span class="tok-fn">ReservationCalendarWidget</span> <span class="tok-key">extends</span> Widget
+{
+    <span class="tok-key">protected</span> <span class="tok-key">string</span> $view = <span class="tok-str">'filament.widgets.reservation-calendar'</span>;
+    <span class="tok-key">protected</span> <span class="tok-key">int</span>|<span class="tok-key">string</span>|<span class="tok-key">array</span> $columnSpan = <span class="tok-str">'full'</span>;
+
+    <span class="tok-key">public function</span> <span class="tok-fn">getReservations</span>(): <span class="tok-key">array</span>
+    {
+        <span class="tok-key">return</span> Reservation::<span class="tok-fn">query</span>()
+            -&gt;<span class="tok-fn">where</span>(<span class="tok-str">'tenant_id'</span>, Filament::<span class="tok-fn">getTenant</span>()-&gt;id)
+            -&gt;<span class="tok-fn">with</span>([<span class="tok-str">'package'</span>, <span class="tok-str">'services'</span>])
+            -&gt;<span class="tok-fn">get</span>()
+            -&gt;<span class="tok-fn">map</span>(<span class="tok-key">fn</span> ($r) =&gt; [
+                <span class="tok-str">'id'</span>            =&gt; $r-&gt;id,
+                <span class="tok-str">'title'</span>         =&gt; $r-&gt;couple_name,
+                <span class="tok-str">'start'</span>         =&gt; $r-&gt;start_at-&gt;<span class="tok-fn">toIso8601String</span>(),
+                <span class="tok-str">'end'</span>           =&gt; $r-&gt;end_at-&gt;<span class="tok-fn">toIso8601String</span>(),
+                <span class="tok-str">'packageId'</span>     =&gt; $r-&gt;package-&gt;slug,
+                <span class="tok-str">'hairdresserAt'</span> =&gt; $r-&gt;hairdresser_at?-&gt;<span class="tok-fn">toIso8601String</span>(),
+                <span class="tok-str">'venue'</span>         =&gt; $r-&gt;venue,
+                <span class="tok-str">'phone'</span>         =&gt; $r-&gt;bride_phone,
+                <span class="tok-str">'phone2'</span>        =&gt; $r-&gt;groom_phone,
+                <span class="tok-str">'guests'</span>        =&gt; $r-&gt;guest_count,
+                <span class="tok-str">'services'</span>      =&gt; $r-&gt;<span class="tok-fn">getServiceFlags</span>(), <span class="tok-com">// boolean[12]</span>
+                <span class="tok-str">'totalPrice'</span>    =&gt; $r-&gt;total_price,
+                <span class="tok-str">'paidAmount'</span>    =&gt; $r-&gt;paid_amount,
+                <span class="tok-str">'notes'</span>         =&gt; $r-&gt;notes,
+            ])
+            -&gt;<span class="tok-fn">all</span>();
+    }
+}</code></pre>
+
+          <h3>2. Blade view</h3>
+          <pre data-lang="blade"><code><span class="tok-com">{{-- resources/views/filament/widgets/reservation-calendar.blade.php --}}</span>
+<span class="tok-tag">&lt;x-filament-widgets::widget&gt;</span>
+  <span class="tok-tag">&lt;div</span>
+    <span class="tok-att">x-data</span>=<span class="tok-str">"{
+      reservations: @js($this->getReservations()),
+      packages: @js(config('reservation-calendar.packages')),
+      services: @js(config('reservation-calendar.services')),
+      init() {
+        const cal = $refs.cal;
+        cal.reservations = this.reservations;
+        cal.packages     = this.packages;
+        cal.services     = this.services;
+
+        cal.addEventListener('reservation-click', (e) =&gt; {
+          $wire.dispatch('openReservation', { id: e.detail.reservation.id });
+        });
+      }
+    }"</span><span class="tok-tag">&gt;</span>
+    <span class="tok-tag">&lt;reservation-calendar
+      x-ref</span>=<span class="tok-str">"cal"</span>
+      <span class="tok-att">view</span>=<span class="tok-str">"month"</span>
+      <span class="tok-att">theme</span>=<span class="tok-str">"auto"</span>
+      <span class="tok-att">day-start</span>=<span class="tok-str">"9"</span>
+      <span class="tok-att">day-end</span>=<span class="tok-str">"21"</span><span class="tok-tag">&gt;&lt;/reservation-calendar&gt;</span>
+  <span class="tok-tag">&lt;/div&gt;</span>
+<span class="tok-tag">&lt;/x-filament-widgets::widget&gt;</span></code></pre>
+
+          <h3>3. Livewire handler</h3>
+          <pre data-lang="php"><code><span class="tok-com">// inside the widget or a parent component</span>
+<span class="tok-key">public function</span> <span class="tok-fn">openReservation</span>(<span class="tok-key">string</span> $id): <span class="tok-key">void</span>
+{
+    $this-&gt;<span class="tok-fn">dispatch</span>(<span class="tok-str">'open-modal'</span>, id: <span class="tok-str">'reservation-edit-'</span> . $id);
+}</code></pre>
+
+          <div class="d-callout">
+            <b>Multi-tenant tip:</b> Apply Filament's tenant scope in the query yourself; the component knows nothing about tenants and simply renders whatever you pass.
+          </div>
+        </section>
+
+        <!-- ─────────── Vite ─────────── -->
+        <section id="vite">
+          <h2>Vite setup</h2>
+          <p class="d-lead">Register the bundle through Filament's <code>Vite</code> facade:</p>
+
+          <pre data-lang="js"><code><span class="tok-com">// resources/js/app.js</span>
+<span class="tok-key">import</span> <span class="tok-str">'reservation-calendar'</span>;
+<span class="tok-key">import</span> <span class="tok-str">'reservation-calendar/dist/style.css'</span>;</code></pre>
+
+          <pre data-lang="php"><code><span class="tok-com">// AppServiceProvider.php</span>
+<span class="tok-key">use</span> Filament\Support\Facades\FilamentAsset;
+<span class="tok-key">use</span> Filament\Support\Assets\Js;
+
+<span class="tok-key">public function</span> <span class="tok-fn">boot</span>(): <span class="tok-key">void</span>
+{
+    FilamentAsset::<span class="tok-fn">register</span>([
+        Js::<span class="tok-fn">make</span>(<span class="tok-str">'reservation-calendar'</span>, Vite::<span class="tok-fn">asset</span>(<span class="tok-str">'resources/js/app.js'</span>)),
+    ]);
+}</code></pre>
+        </section>
+
+        <!-- ─────────── Theming ─────────── -->
+        <section id="theming">
+          <h2>Theming — CSS custom properties</h2>
+          <p class="d-lead">Every color and metric is exposed as a CSS variable. Override them on <code>:root</code> or scoped to the <code>reservation-calendar</code> element.</p>
+
+          <h3>Color tokens</h3>
+          <div class="d-tokens">
+            <div class="d-token"><span class="swatch" style="background:#faf9f7"></span><span class="key">--rc-bg</span></div>
+            <div class="d-token"><span class="swatch" style="background:#ffffff"></span><span class="key">--rc-surface</span></div>
+            <div class="d-token"><span class="swatch" style="background:#f5f4f1"></span><span class="key">--rc-surface-2</span></div>
+            <div class="d-token"><span class="swatch" style="background:#1a1815"></span><span class="key">--rc-text</span></div>
+            <div class="d-token"><span class="swatch" style="background:#5e5a52"></span><span class="key">--rc-text-2</span></div>
+            <div class="d-token"><span class="swatch" style="background:#908b81"></span><span class="key">--rc-text-3</span></div>
+            <div class="d-token"><span class="swatch" style="background:rgba(20,18,14,0.10)"></span><span class="key">--rc-border</span></div>
+            <div class="d-token"><span class="swatch" style="background:#d4a557"></span><span class="key">--rc-today-ring</span></div>
+          </div>
+
+          <h3>Numeric tokens</h3>
+          <table class="d-table">
+            <thead><tr><th>Variable</th><th>Default</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td class="name"><code>--rc-radius</code></td><td class="type">10px</td><td class="desc">Base corner radius.</td></tr>
+              <tr><td class="name"><code>--rc-radius-sm</code></td><td class="type">6px</td><td class="desc">Chips and small elements.</td></tr>
+              <tr><td class="name"><code>--rc-radius-lg</code></td><td class="type">14px</td><td class="desc">Modals and outer containers.</td></tr>
+              <tr><td class="name"><code>--rc-font</code></td><td class="type">'DM Sans', system-ui</td><td class="desc">Primary type stack.</td></tr>
+              <tr><td class="name"><code>--rc-font-mono</code></td><td class="type">'JetBrains Mono', monospace</td><td class="desc">Times and tabular numbers.</td></tr>
+            </tbody>
+          </table>
+
+          <h3>Override example</h3>
+          <pre data-lang="css"><code><span class="tok-com">/* Match your brand */</span>
+reservation-calendar {
+  <span class="tok-att">--rc-bg</span>: #fdfbf6;
+  <span class="tok-att">--rc-surface</span>: #ffffff;
+  <span class="tok-att">--rc-text</span>: #1f1c18;
+  <span class="tok-att">--rc-font</span>: <span class="tok-str">'Manrope'</span>, system-ui, sans-serif;
+  <span class="tok-att">--rc-radius-lg</span>: <span class="tok-num">18px</span>;
+}</code></pre>
+        </section>
+
+        <!-- ─────────── Icons ─────────── -->
+        <section id="icons">
+          <h2>Service icons</h2>
+          <p class="d-lead">The default icon set is <a class="d-link" href="https://heroicons.com" target="_blank" rel="noopener">Heroicons</a> (outline) — the same library Filament ships with. You can override per-service with your own SVG.</p>
+
+          <h4>Default usage</h4>
+          <pre data-lang="js"><code>cal.services = [
+  { id: <span class="tok-str">'wedding'</span>, label: <span class="tok-str">'Wedding'</span> },     <span class="tok-com">// → heart</span>
+  { id: <span class="tok-str">'engage'</span>,  label: <span class="tok-str">'Engagement'</span> },  <span class="tok-com">// → sparkles</span>
+  <span class="tok-com">// ... defaults are picked automatically</span>
+];</code></pre>
+
+          <h4>Override</h4>
+          <pre data-lang="js"><code>cal.services = [
+  {
+    id: <span class="tok-str">'custom'</span>,
+    label: <span class="tok-str">'Custom service'</span>,
+    icon: <span class="tok-str">`&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor"&gt;
+      &lt;path d="M12 2 L20 22 L4 22 Z" /&gt;
+    &lt;/svg&gt;`</span>,
+  },
+];</code></pre>
+
+          <h4>Filament heroicon helper</h4>
+          <pre data-lang="php"><code><span class="tok-key">use</span> <span class="tok-key">function</span> BladeUI\Icons\<span class="tok-fn">svg</span>;
+
+$services = [
+    [<span class="tok-str">'id'</span> =&gt; <span class="tok-str">'wedding'</span>, <span class="tok-str">'label'</span> =&gt; <span class="tok-str">'Wedding'</span>, <span class="tok-str">'icon'</span> =&gt; <span class="tok-fn">svg</span>(<span class="tok-str">'heroicon-o-heart'</span>)-&gt;<span class="tok-fn">toHtml</span>()],
+    [<span class="tok-str">'id'</span> =&gt; <span class="tok-str">'video'</span>,   <span class="tok-str">'label'</span> =&gt; <span class="tok-str">'Video'</span>,   <span class="tok-str">'icon'</span> =&gt; <span class="tok-fn">svg</span>(<span class="tok-str">'heroicon-o-video-camera'</span>)-&gt;<span class="tok-fn">toHtml</span>()],
+    <span class="tok-com">// ...</span>
+];</code></pre>
+
+          <div class="d-callout">
+            <b>Sizing:</b> SVGs should use <code>currentColor</code> for their <code>stroke</code> or <code>fill</code> — the component handles color swaps (active / inactive / dark mode) automatically. Drop any explicit <code>width</code> / <code>height</code>; the container sizes them.
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // Theme toggle
+    const btn = document.getElementById('theme-toggle');
+    const stored = localStorage.getItem('rc-docs-theme');
+    if (stored) document.documentElement.setAttribute('data-rc-theme', stored);
+    btn.addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-rc-theme') || 'light';
+      const next = cur === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-rc-theme', next);
+      localStorage.setItem('rc-docs-theme', next);
+    });
+
+    // Sidebar scrollspy
+    const links = [...document.querySelectorAll('.d-sidebar a')];
+    const sections = links
+      .map(a => document.querySelector(a.getAttribute('href')))
+      .filter(Boolean);
+
+    const setActive = () => {
+      const y = window.scrollY + 80;
+      let idx = 0;
+      for (let i = 0; i < sections.length; i++) {
+        if (sections[i].offsetTop <= y) idx = i;
+      }
+      links.forEach((a, i) => a.classList.toggle('is-active', i === idx));
+    };
+    setActive();
+    window.addEventListener('scroll', setActive, { passive: true });
+
+    // Smooth anchor scroll
+    links.forEach(a => {
+      a.addEventListener('click', (e) => {
+        const sel = a.getAttribute('href');
+        if (!sel.startsWith('#')) return;
+        e.preventDefault();
+        const el = document.querySelector(sel);
+        if (el) window.scrollTo({ top: el.offsetTop - 24, behavior: 'smooth' });
+        history.replaceState(null, '', sel);
+      });
+    });
+  </script>
+</body>
+</html>
