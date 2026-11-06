@@ -48,7 +48,26 @@ const I = {
   sun: <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="9" r="3.4"/><path d="M9 1.5v2M9 14.5v2M1.5 9h2M14.5 9h2M3.6 3.6l1.4 1.4M13 13l1.4 1.4M3.6 14.4 5 13M13 5l1.4-1.4"/></svg>,
   moon: <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M15 10.5A6.5 6.5 0 0 1 7.5 3a6.5 6.5 0 1 0 7.5 7.5Z"/></svg>,
   info: <svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="9" r="7.2"/><path d="M9 8v4M9 5.5v.01"/></svg>,
+  eye: <svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M1.5 9S4.2 3.8 9 3.8 16.5 9 16.5 9 13.8 14.2 9 14.2 1.5 9 1.5 9Z"/><circle cx="9" cy="9" r="2.3"/></svg>,
+  pencil: <svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12.4 2.8a1.7 1.7 0 0 1 2.4 2.4L6 14l-3.3.9.9-3.3 8.8-8.8Z"/><path d="m11 4.2 2.4 2.4"/></svg>,
+  trash: <svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M2.8 4.6h12.4M7.2 4.6V3.2h3.6v1.4M4.4 4.6l.7 10.2h7.8l.7-10.2M7.4 7.6v4.6M10.6 7.6v4.6"/></svg>,
 };
+
+// ── Modal actions ──────────────────────────────────────────────
+const ACTION_PRESETS = {
+  view:   { id: 'view',   label: 'Görüntüle', icon: I.eye,    tone: 'default' },
+  edit:   { id: 'edit',   label: 'Düzenle',   icon: I.pencil, tone: 'primary' },
+  delete: { id: 'delete', label: 'Sil',       icon: I.trash,  tone: 'danger', confirm: 'Silinsin mi?' },
+};
+
+// 'edit' gibi bir string veya { id, label, icon, tone, href, target, confirm, onClick, hidden, closeOnClick }
+const normalizeAction = (a) => {
+  if (typeof a === 'string') return ACTION_PRESETS[a] || { id: a, label: a };
+  return { ...(ACTION_PRESETS[a.id] || {}), ...a };
+};
+
+const resolveHref = (href, r) =>
+  typeof href === 'function' ? href(r) : String(href).replace(/\{(\w+)\}/g, (_, k) => encodeURIComponent(r[k] ?? ''));
 
 // ── Main component ─────────────────────────────────────────────
 export default function ReservationCalendar({
@@ -61,6 +80,8 @@ export default function ReservationCalendar({
   defaultDark = false,
   dayStart = 9,
   dayEnd = 21,
+  actions = [],
+  onAction,
 }) {
   const [dark, setDark] = useState(defaultDark);
   const [currentDate, setCurrentDate] = useState(() => new Date());
@@ -162,6 +183,8 @@ export default function ReservationCalendar({
           reservation={openReservation}
           pkg={packages[openReservation.packageId]}
           services={services}
+          actions={actions}
+          onAction={onAction}
           onClose={() => setOpenReservation(null)}
         />
       )}
@@ -443,7 +466,7 @@ function ModalShell({ children, onClose, large }) {
   );
 }
 
-function ReservationModal({ reservation: r, pkg, services, onClose }) {
+function ReservationModal({ reservation: r, pkg, services, actions, onAction, onClose }) {
   const fmtTL = (n) => n.toLocaleString('tr-TR') + ' ₺';
   const remaining = Math.max(0, (r.totalPrice || 0) - (r.paidAmount || 0));
   const paidPct = r.totalPrice > 0 ? Math.round((r.paidAmount / r.totalPrice) * 100) : 0;
@@ -493,7 +516,10 @@ function ReservationModal({ reservation: r, pkg, services, onClose }) {
               const on = !!r.services[idx];
               return (
                 <div key={svc.id} className={`rc-svc ${on ? 'is-on' : ''}`} role="listitem" aria-label={svc.label}>
-                  {SERVICE_ICONS[idx]}
+                  {svc.label && (svc.icon
+                    ? <span className="rc-svc-icon" dangerouslySetInnerHTML={{ __html: svc.icon }} />
+                    : SERVICE_ICONS[idx]
+                  )}
                   <span className="rc-svc-tip">{svc.label}</span>
                 </div>
               );
@@ -502,7 +528,7 @@ function ReservationModal({ reservation: r, pkg, services, onClose }) {
         </React.Fragment>
       )}
 
-      <div className="rc-modal-body">
+      <div className="rc-modal-scroll"><div className="rc-modal-body">
         <dl className="rc-detail-grid">
           {hasVenue && (<React.Fragment><dt>Mekân</dt><dd>{r.venue}</dd></React.Fragment>)}
           {hasPhone && (
@@ -547,8 +573,72 @@ function ReservationModal({ reservation: r, pkg, services, onClose }) {
           )}
         </dl>
         {hasNotes && <div className="rc-notes">{r.notes}</div>}
-      </div>
+      </div></div>
+
+      <ModalActions actions={actions} reservation={r} onAction={onAction} onClose={onClose} />
     </ModalShell>
+  );
+}
+
+function ModalActions({ actions, reservation: r, onAction, onClose }) {
+  const [pendingConfirm, setPendingConfirm] = useState(null);
+  const list = actions.map(normalizeAction).filter((a) => !(a.hidden && a.hidden(r)));
+  if (list.length === 0) return null;
+
+  const run = (a, e) => {
+    // confirm: ilk tıklama butonu onay durumuna alır, ikinci tıklama çalıştırır
+    if (a.confirm && pendingConfirm !== a.id) {
+      e.preventDefault();
+      setPendingConfirm(a.id);
+      return;
+    }
+    setPendingConfirm(null);
+    a.onClick && a.onClick(r);
+    onAction && onAction(a.id, r);
+    if (a.href) {
+      // Onaysız bağlantılarda tarayıcı <a> ile kendisi yönlenir
+      if (a.confirm) {
+        const url = resolveHref(a.href, r);
+        if (a.target === '_blank') window.open(url, '_blank', 'noopener');
+        else window.location.assign(url);
+      }
+      return;
+    }
+    if (a.closeOnClick !== false) onClose();
+  };
+
+  return (
+    <div className="rc-modal-actions">
+      {list.map((a) => {
+        const confirming = pendingConfirm === a.id;
+        const className = `rc-action rc-action-${a.tone || 'default'}${confirming ? ' is-confirming' : ''}`;
+        const content = (
+          <React.Fragment>
+            {a.icon && (typeof a.icon === 'string'
+              ? <span className="rc-action-icon" dangerouslySetInnerHTML={{ __html: a.icon }} />
+              : <span className="rc-action-icon">{a.icon}</span>
+            )}
+            <span>{confirming ? (typeof a.confirm === 'string' ? a.confirm : 'Emin misiniz?') : a.label}</span>
+          </React.Fragment>
+        );
+        if (a.href && !a.confirm) {
+          return (
+            <a key={a.id} className={className} href={resolveHref(a.href, r)} target={a.target}
+               rel={a.target === '_blank' ? 'noopener noreferrer' : undefined}
+               onClick={(e) => run(a, e)}>
+              {content}
+            </a>
+          );
+        }
+        return (
+          <button key={a.id} type="button" className={className}
+                  onClick={(e) => run(a, e)}
+                  onBlur={() => confirming && setPendingConfirm(null)}>
+            {content}
+          </button>
+        );
+      })}
+    </div>
   );
 }
 
@@ -565,7 +655,7 @@ function DayExpandedModal({ day, events, packages, services, badge, onClose, onO
         </div>
         <button className="rc-modal-close" onClick={onClose} aria-label="Kapat">×</button>
       </div>
-      <div className="rc-modal-body">
+      <div className="rc-modal-scroll"><div className="rc-modal-body">
         {events.length === 0 && <div className="rc-empty">Bu gün için rezervasyon yok.</div>}
         <div className="rc-daylist">
           {events.map((e) => {
@@ -587,7 +677,10 @@ function DayExpandedModal({ day, events, packages, services, badge, onClose, onO
                       className={`rc-mini-svc ${e.services && e.services[idx] ? 'is-on' : ''}`}
                       title={svc.label}
                     >
-                      {SERVICE_ICONS[idx]}
+                      {svc.label && (svc.icon
+                        ? <span className="rc-mini-icon" dangerouslySetInnerHTML={{ __html: svc.icon }} />
+                        : SERVICE_ICONS[idx]
+                      )}
                     </span>
                   ))}
                 </span>
@@ -595,7 +688,7 @@ function DayExpandedModal({ day, events, packages, services, badge, onClose, onO
             );
           })}
         </div>
-      </div>
+      </div></div>
     </ModalShell>
   );
 }

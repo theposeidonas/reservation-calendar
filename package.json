@@ -1,6 +1,6 @@
 {
   "name": "@theposeidonas/reservation-calendar",
-  "version": "0.1.1",
+  "version": "1.0.0",
   "description": "A framework-agnostic reservation calendar built for wedding photographers. Month / week / day views, package color indicators, fixed service grid, and payment tracking.",
   "type": "module",
   "main": "./dist/reservation-calendar.umd.cjs",
